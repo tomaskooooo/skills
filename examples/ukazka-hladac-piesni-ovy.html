@@ -1,0 +1,1109 @@
+﻿<!-- wp:paragraph -->
+<p>Cieľom tohto projektu je postaviť zariadenie, ktoré:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>počúva hudbu</strong> zvukovým senzorom,</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>rozpozná skladbu</strong> cez internet pomocou služby AudD,</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>zobrazí názov a interpreta</strong> na LCD displeji,</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>v dolnom riadku displeja ukazuje <strong>živé spektrum zvuku</strong> (equalizer).</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:more -->
+<!--more-->
+<!-- /wp:more -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">💡 Princíp projektu</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Stlačíš tlačidlo a Arduino päť sekúnd nahráva zvuk z okolia.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Nahrávku pošle cez USB do počítača.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Počítač ju odošle online službe <strong>AudD</strong>, ktorá rozpoznáva hudbu.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>AudD vráti názov skladby a interpreta, ktoré sa zobrazia v hornom riadku displeja. Dlhý text sa posúva, aby sa dalo prečítať každé slovo.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>V dolnom riadku je celý čas živé spektrum: 16 stĺpcov, každý pre jedno frekvenčné pásmo, od basov vľavo po výšky vpravo.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Je to podobné ako aplikácie na rozpoznávanie hudby v mobile, ale celé je postavené z jednoduchých súčiastok. Arduino Mega nemá internet ani dosť výkonu na rozpoznávanie skladieb, preto sa o prácu delí s počítačom:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="overflow-x:auto;margin:20px 0"><table style="width:100%;border-collapse:collapse;border:1px solid #666666;font-size:15px"><thead><tr><th style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;background:#00a0e3;color:#ffffff;font-weight:700">Zariadenie</th><th style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;background:#00a0e3;color:#ffffff;font-weight:700">Čo robí</th></tr></thead><tbody><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Arduino Mega</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">číta tlačidlo, vzorkuje zvukový senzor, kreslí na LCD a počíta spektrum</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Počítač</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">prijme nahrávku, pošle ju službe AudD a výsledok vráti na displej</td></tr></tbody></table></div>
+<!-- /wp:html -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">📸 Ako to vyzerá</h2>
+<!-- /wp:heading -->
+
+<!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://arduino-rozpoznanie-pesniciek.vercel.app/assets/img/foto-1.jpg" alt="Arduino Mega s LCD displejom, zvukovým senzorom a tlačidlom. Na displeji sa posúva názov skladby SuperStar"/><figcaption class="wp-element-caption">Hotové zariadenie. Po rozpoznaní sa názov posúva v hornom riadku.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://arduino-rozpoznanie-pesniciek.vercel.app/assets/img/foto-2.jpg" alt="Zapojenie na nepájivom poli, displej hlási Listening"/><figcaption class="wp-element-caption">Zariadenie počúva: displej hlási „Listening...“.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:video -->
+<figure class="wp-block-video"><video controls poster="https://arduino-rozpoznanie-pesniciek.vercel.app/assets/img/poster-video.jpg" src="https://arduino-rozpoznanie-pesniciek.vercel.app/assets/video/demo.mp4"></video><figcaption class="wp-element-caption">Video ukážka: stlačenie tlačidla, počúvanie a rozpoznanie skladby.</figcaption></figure>
+<!-- /wp:video -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">🧰 Potrebný hardvér</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Arduino Mega 2560 s USB káblom (1 ks)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>zvukový senzor KS0035, analógový mikrofón (1 ks)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>LCD displej 16×2 s čipom HD44780, 16 pinov (1 ks)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>tlačidlo so 4 nožičkami (1 ks)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>potenciometer 10 kΩ na kontrast displeja (1 ks)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>rezistor 220 Ω na podsvietenie displeja (1 ks)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>nepájivé pole a prepojovacie vodiče</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Softvér a účty</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Arduino IDE (knižnica LiquidCrystal je jeho súčasťou)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Python 3 s balíkmi <code>pyserial</code>, <code>numpy</code> a <code>requests</code></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>počítač s Windowsom a pripojením na internet</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>bezplatný účet na audd.io a API kľúč</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">🔌 Zapojenie</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">LCD displej 16×2</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Displej beží v 4-bitovom režime, takže piny 7 až 10 (D0 až D3) ostávajú <strong>nezapojené</strong>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="overflow-x:auto;margin:20px 0"><table style="width:100%;border-collapse:collapse;border:1px solid #666666;font-size:15px"><thead><tr><th style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;background:#00a0e3;color:#ffffff;font-weight:700">Pin LCD</th><th style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;background:#00a0e3;color:#ffffff;font-weight:700">Označenie</th><th style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;background:#00a0e3;color:#ffffff;font-weight:700">Zapojiť na</th></tr></thead><tbody><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">1</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">VSS</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">GND</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">2</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">VDD</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">5V</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">3</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">V0</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">stredný vývod potenciometra (kontrast)</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">4</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">RS</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Mega pin 22</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">5</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">RW</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">GND</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">6</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">E</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Mega pin 23</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">7 až 10</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">D0 až D3</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">nezapojené</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">11</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">D4</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Mega pin 24</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">12</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">D5</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Mega pin 25</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">13</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">D6</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Mega pin 26</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">14</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">D7</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Mega pin 27</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">15</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">A (podsvietenie +)</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">cez rezistor 220 Ω na Mega pin 9</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">16</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">K (podsvietenie −)</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">GND</td></tr></tbody></table></div>
+<!-- /wp:html -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Zvukový senzor KS0035</h3>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<div style="overflow-x:auto;margin:20px 0"><table style="width:100%;border-collapse:collapse;border:1px solid #666666;font-size:15px"><thead><tr><th style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;background:#00a0e3;color:#ffffff;font-weight:700">Pin senzora</th><th style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;background:#00a0e3;color:#ffffff;font-weight:700">Zapojiť na</th></tr></thead><tbody><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">G</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">GND</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">V</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">5V</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">S</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Mega pin A4</td></tr></tbody></table></div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Malý trimer na senzore nastavuje zosilnenie. Pri hlasnej skladbe by hodnota <code>max</code> vo výpise programu mala byť aspoň okolo 50.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Tlačidlo</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>jedna nožička tlačidla → <strong>Mega pin 2</strong></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>protiľahlá (uhlopriečna) nožička → <strong>GND</strong></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Štvornohé tlačidlo má nožičky spojené po dvojiciach, preto ho zapájame uhlopriečne. Rezistor netreba, program zapína vnútorný pull-up (<code>INPUT_PULLUP</code>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Podsvietenie a kontrast</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Rezistor 220 Ω vedie z vývodu A displeja na pin 9, ktorý vie meniť jas (PWM). Kontrast nastavíme potenciometrom medzi 5V a GND so stredným vývodom na V0.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#f0f0f0;padding:34px 28px;margin:28px 0;text-align:center;color:#172070;font-weight:700;font-size:1.3em;line-height:1.5"><strong>Dôležité:</strong> V0 priamo na GND je maximálny kontrast. Písmená sa potom strácajú v tmavých štvorčekoch, preto použi potenciometer.</div>
+<!-- /wp:html -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">🧩 Schéma zapojenia (textová)</h2>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<pre style="background:#172070;color:#ffffff;padding:18px 20px;margin:20px 0;overflow-x:auto;font-family:Consolas,'Courier New',monospace;font-size:13px;line-height:1.55;white-space:pre;border-radius:0"><code style="background:none;color:inherit;font-family:inherit;font-size:inherit;padding:0">Arduino Mega            Zariadenie
+------------            ----------
+5V   --------------&gt;    + lišta
+GND  --------------&gt;    - lišta
+
+Zvukový senzor KS0035:
+V    --------------&gt;    + lišta (5V)
+G    --------------&gt;    - lišta (GND)
+S    --------------&gt;    A4
+
+LCD 16x2 (4-bitový režim):
+pin 22 --------------&gt;  RS  (pin 4 LCD)
+pin 23 --------------&gt;  E   (pin 6 LCD)
+pin 24..27 ----------&gt;  D4..D7 (piny 11 až 14 LCD)
+VSS, RW, K ----------&gt;  GND
+VDD -----------------&gt;  5V
+V0  -----------------&gt;  stred potenciometra (kontrast)
+
+Podsvietenie LCD:
+D9  --&gt; [220 Ω] --&gt; A (pin 15 LCD),  K --&gt; GND
+
+Tlačidlo:
+D2  --&gt; tlačidlo --&gt; GND (uhlopriečne)</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">🔥 Dôležité upozornenie</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>API kľúč služby AudD je tajný.</strong> Nesmie sa dostať do kódu na GitHube ani na webstránku. Ukladáme ho do súboru <code>host/audd_token.txt</code>, ktorý Git ignoruje.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Pieseň musí byť hlasná a blízko senzora.</strong> Náš senzor je jednoduchý, takže pri tichej hudbe alebo zo vzdialenosti rozpoznávanie často nevyjde.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Port môže mať otvorený len jeden program.</strong> Pred nahrávaním kódu do Arduina treba zavrieť Python program aj Serial Monitor.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>👉 Toto je výborný moment na vysvetlenie, že reálne senzory a online služby nie sú dokonalé: treba ich vedieť nastaviť a otestovať.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">⚙️ Ako to funguje</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Stlačenie tlačidla:</strong> Arduino zobrazí „Listening...“ a päť sekúnd vzorkuje senzor na pine A4: 8 000 vzoriek za sekundu, 8 bitov na vzorku, spolu 40 000 bajtov.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Prenos do počítača:</strong> Arduino pošle hlavičku <code>AUDIO 40000</code> a hneď za ňou surové bajty cez USB rýchlosťou 250 000 baudov.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Úprava zvuku:</strong> počítač odpočíta jednosmernú zložku (senzor je v pokoji blízko nuly), zosilní signál na plnú hlasitosť a uloží ho ako súbor WAV.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Rozpoznanie:</strong> počítač pošle WAV službe AudD a čaká na odpoveď.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Zobrazenie:</strong> počítač pošle text „názov - interpret“ späť na Arduino. Písmená s diakritikou nahradí obyčajnými, lebo font displeja ich nemá.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Živé spektrum v dolnom riadku</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>Arduino odmeria 128 vzoriek pri 8 kHz (trvá to 16 ms) a odpočíta ich priemer.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Pre každé z 16 pásiem spustí <strong>Goertzelov filter</strong>, čo je zjednodušená FFT, ktorá počíta len jednu frekvenciu naraz. Preto sa zmestí do pamäte a výkonu Arduina Mega. Pásma sú rozložené od 110 Hz do 3 500 Hz.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Z výsledku sa vypočíta amplitúda každého pásma. Automatické zosilnenie sa prispôsobuje najhlasnejšiemu pásmu, takže stĺpce poskakujú pri tichej aj hlasnej hudbe.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Šumová brána skryje pásma, ktoré sú slabšie ako šum senzora.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Výška stĺpca sa zaokrúhli na jednu z 8 úrovní. Každá úroveň je vlastný znak displeja, ktorý Arduino nahrá do pamäte LCD.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Výsledkom je približne 20 snímok za sekundu.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">🎵 Služba AudD</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>AudD je online služba na rozpoznávanie hudby. Pošleme jej krátku nahrávku a vráti názov skladby, interpreta, album a odkaz. Nahrávku porovnáva so zvukovými odtlačkami skladieb vo svojej databáze.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Ako získať kľúč</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>zaregistrovať sa na dashboard.audd.io</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>na hlavnej stránke dashboardu skopírovať <code>api_token</code></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>po registrácii je skúšobné obdobie, v ktorom sa dá služba vyskúšať zadarmo</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Odpoveď služby</h3>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<pre style="background:#172070;color:#ffffff;padding:18px 20px;margin:20px 0;overflow-x:auto;font-family:Consolas,'Courier New',monospace;font-size:13px;line-height:1.55;white-space:pre;border-radius:0"><code style="background:none;color:inherit;font-family:inherit;font-size:inherit;padding:0">{
+  "status": "success",
+  "result": {
+    "artist": "Tears For Fears",
+    "title": "Everybody Wants To Rule The World",
+    "album": "Songs From The Big Chair",
+    "timecode": "00:56"
+  }
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Keď AudD skladbu nepozná, pole <code>result</code> je <code>null</code> a program zobrazí „No match, try again“.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div style="background:#f0f0f0;padding:34px 28px;margin:28px 0;text-align:center;color:#172070;font-weight:700;font-size:1.3em;line-height:1.5"><strong>Pozor:</strong> API kľúč je ako heslo. Nesmie sa dostať do kódu na GitHube ani na webstránku. V našom projekte je v súbore <code>host/audd_token.txt</code>, ktorý Git ignoruje.</div>
+<!-- /wp:html -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">💻 Kód Arduino</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Nahráva sa do Arduina Mega cez Arduino IDE (doska „Arduino Mega or Mega 2560“). Súbor <code>song_finder.ino</code>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#172070;color:#ffffff;padding:18px 20px;margin:20px 0;overflow-x:auto;font-family:Consolas,'Courier New',monospace;font-size:13px;line-height:1.55;white-space:pre;border-radius:0"><code style="background:none;color:inherit;font-family:inherit;font-size:inherit;padding:0"><span style="color:#8fb1ff">// Song finder: mic + 16x2 LCD + button.</span>
+<span style="color:#8fb1ff">//   button on pin 2 (or 'g') -&gt; stream 5 s of 8 kHz 8-bit audio from the sound sensor on A4 to the PC</span>
+<span style="color:#8fb1ff">//   "L&lt;text&gt;"                -&gt; top LCD row shows &lt;text&gt; (scrolls when longer than 16 characters)</span>
+<span style="color:#8fb1ff">//   "B&lt;0-255&gt;"               -&gt; backlight brightness</span>
+<span style="color:#8fb1ff">//   "S&lt;1-9&gt;"                 -&gt; analyzer sensitivity (1 = bars stay low, 9 = bars jump easily)</span>
+<span style="color:#8fb1ff">//   "D1" / "D0"              -&gt; debug: print the band amplitudes over serial / stop</span>
+<span style="color:#8fb1ff">// The bottom LCD row is a live 16-band spectrum analyzer of the mic (Goertzel filters, no FFT library).</span>
+<span style="color:#8fb1ff">// Wiring: sensor G -&gt; GND, V -&gt; 5V, S -&gt; A4.  LCD RS 22, E 23, D4-D7 24-27, backlight A -&gt; 220 ohm -&gt; pin 9.</span>
+<span style="color:#8fb1ff">// Button: leg -&gt; pin 2, diagonal leg -&gt; GND.</span>
+#include &lt;LiquidCrystal.h&gt;
+#include &lt;math.h&gt;
+
+const uint8_t PIN_MIC = A4;
+const uint8_t PIN_BTN = 2;
+const uint8_t PIN_BACKLIGHT = 9;       <span style="color:#8fb1ff">// PWM pin: LCD pin 15 (A) connects through the 220 ohm resistor to this pin</span>
+const uint8_t BACKLIGHT_DEFAULT = 255; <span style="color:#8fb1ff">// 0 = off ... 255 = full brightness; the PC can change it with "B&lt;0-255&gt;"</span>
+const uint32_t BAUD = 250000;
+const uint16_t SAMPLE_RATE = 8000;
+const uint8_t SECONDS = 5;
+const uint32_t TOTAL = (uint32_t)SAMPLE_RATE * SECONDS;
+const uint32_t PERIOD_US = 1000000UL / SAMPLE_RATE;
+
+const uint8_t LCD_COLS = 16;
+const uint8_t TEXT_MAX = 120;          <span style="color:#8fb1ff">// longest text for the top row</span>
+const uint8_t SCROLL_GAP = 4;          <span style="color:#8fb1ff">// blank columns between the end of the text and its restart</span>
+const uint32_t SCROLL_MS = 350;        <span style="color:#8fb1ff">// time per scroll step</span>
+const uint8_t HOLD_TICKS = 4;          <span style="color:#8fb1ff">// scroll steps to pause with the start of the text in view</span>
+const uint32_t REDRAW_MS = 10000;      <span style="color:#8fb1ff">// full LCD re-init, so a glitched display recovers by itself</span>
+
+<span style="color:#8fb1ff">// Spectrum analyzer (bottom row)</span>
+const uint8_t BANDS = LCD_COLS;        <span style="color:#8fb1ff">// one band per LCD column</span>
+const uint8_t VIS_N = 128;             <span style="color:#8fb1ff">// samples per analysis block: 16 ms at 8 kHz</span>
+const float BAND_LOW_HZ = 110.0f;      <span style="color:#8fb1ff">// left column</span>
+const float BAND_HIGH_HZ = 3500.0f;    <span style="color:#8fb1ff">// right column, bands are spaced logarithmically in between</span>
+const float GATE_AMP = 12.0f;          <span style="color:#8fb1ff">// band amplitude (ADC counts) below this shows nothing: keeps noise off the bars</span>
+const float MIN_REF = 48.0f;           <span style="color:#8fb1ff">// the auto-gain never goes more sensitive than this amplitude = full bar</span>
+const uint8_t SENS_DEFAULT = 6;        <span style="color:#8fb1ff">// 1 (bars stay low) ... 9 (bars jump easily); the PC can change it with "S&lt;1-9&gt;"</span>
+const float REF_DECAY = 0.97f;         <span style="color:#8fb1ff">// how fast the auto-gain relaxes after a loud moment, per frame</span>
+const uint8_t BAR_PIXELS = 0b01110;    <span style="color:#8fb1ff">// bar width inside a character cell (0b11111 = full width)</span>
+
+LiquidCrystal lcd(22, 23, 24, 25, 26, 27);  <span style="color:#8fb1ff">// RS, E, D4, D5, D6, D7</span>
+
+char line[TEXT_MAX + 4];  <span style="color:#8fb1ff">// "L" + text + NUL</span>
+uint8_t len = 0;
+uint32_t lastByte = 0;    <span style="color:#8fb1ff">// when the last serial byte arrived</span>
+char title[TEXT_MAX + 1] = "Song finder";
+uint8_t pos = 0;          <span style="color:#8fb1ff">// scroll position of the top row</span>
+uint8_t hold = HOLD_TICKS;
+uint32_t lastDraw = 0;
+uint32_t lastScroll = 0;
+bool btnDown = false;
+uint32_t btnChange = 0;
+
+int16_t coeff[BANDS];     <span style="color:#8fb1ff">// Goertzel coefficients, 2*cos(w) in Q10</span>
+int16_t block[VIS_N];     <span style="color:#8fb1ff">// one block of mic samples</span>
+float amp[BANDS];         <span style="color:#8fb1ff">// measured amplitude per band, in ADC counts</span>
+uint8_t level[BANDS];     <span style="color:#8fb1ff">// bar heights currently shown, 0..8</span>
+float ref = MIN_REF;      <span style="color:#8fb1ff">// auto-gain reference: the amplitude that fills a bar</span>
+float thr[8];             <span style="color:#8fb1ff">// thr[k] = fraction of ref a band needs to reach bar height k + 1</span>
+bool debug = false;
+
+<span style="color:#8fb1ff">// Top row: text that fits is static, longer text shows a 16-column window that wraps around.</span>
+void drawTitle() {
+  uint8_t n = strlen(title);
+  lcd.setCursor(0, 0);
+  for (uint8_t i = 0; i &lt; LCD_COLS; i++) {
+    char c = ' ';
+    if (n &lt;= LCD_COLS) {
+      if (i &lt; n) c = title[i];
+    } else {
+      uint8_t k = (pos + i) % (n + SCROLL_GAP);
+      if (k &lt; n) c = title[k];
+    }
+    lcd.write(c);
+  }
+}
+
+<span style="color:#8fb1ff">// Bottom row: one custom character per bar height, 1..8 pixels tall. Level 0 is a blank.</span>
+void createBarChars() {
+  for (uint8_t h = 1; h &lt;= 8; h++) {
+    uint8_t rows[8];
+    for (uint8_t r = 0; r &lt; 8; r++) rows[r] = (r &gt;= 8 - h) ? BAR_PIXELS : 0;
+    lcd.createChar(h - 1, rows);
+  }
+}
+
+void drawBars() {
+  lcd.setCursor(0, 1);
+  for (uint8_t b = 0; b &lt; BANDS; b++) {
+    lcd.write(level[b] ? (uint8_t)(level[b] - 1) : (uint8_t)' ');
+  }
+}
+
+<span style="color:#8fb1ff">// Full init + redraw. The HD44780 can lose its 4-bit alignment after a glitch (power dip, bumped</span>
+<span style="color:#8fb1ff">// wire, noise on E) and only the init sequence recovers it, so this runs every REDRAW_MS, not once.</span>
+<span style="color:#8fb1ff">// The custom bar characters live in the LCD's own memory, so they are rebuilt here as well.</span>
+void draw() {
+  lcd.begin(16, 2);
+  createBarChars();
+  drawTitle();
+  drawBars();
+  lastDraw = millis();
+}
+
+void scrollStep() {
+  uint8_t n = strlen(title);
+  if (n &lt;= LCD_COLS) return;
+  if (hold) {
+    hold--;
+    return;
+  }
+  pos = (pos + 1) % (n + SCROLL_GAP);
+  if (pos == 0) hold = HOLD_TICKS;
+  drawTitle();
+}
+
+void setText(const char* text) {
+  strncpy(title, text, TEXT_MAX);
+  title[TEXT_MAX] = 0;
+  pos = 0;
+  hold = HOLD_TICKS;
+  draw();
+  lastScroll = millis();
+}
+
+void setupBands() {
+  float ratio = powf(BAND_HIGH_HZ / BAND_LOW_HZ, 1.0f / (BANDS - 1));
+  float f = BAND_LOW_HZ;
+  for (uint8_t b = 0; b &lt; BANDS; b++) {
+    coeff[b] = (int16_t)lroundf(2.0f * cosf(2.0f * M_PI * f / SAMPLE_RATE) * 1024.0f);
+    f *= ratio;
+  }
+}
+
+<span style="color:#8fb1ff">// Sensitivity shapes the curve from signal strength to bar height: height = 8 * (amp/ref)^gamma.</span>
+<span style="color:#8fb1ff">// gamma 0.5 (level 9) boosts weak bands so most bars are tall; gamma 2 (level 1) only lets strong peaks reach the top.</span>
+void setSensitivity(uint8_t s) {
+  s = constrain(s, 1, 9);
+  float gamma = 0.5f + (9 - s) * 0.19f;
+  for (uint8_t k = 1; k &lt; 8; k++) thr[k] = powf((k + 0.5f) / 8.0f, 1.0f / gamma);
+}
+
+<span style="color:#8fb1ff">// Sample VIS_N points at SAMPLE_RATE and remove the DC offset (the sensor idles near 0 and swings up).</span>
+void sampleBlock() {
+  uint32_t next = micros();
+  int32_t sum = 0;
+  for (uint8_t i = 0; i &lt; VIS_N; i++) {
+    while ((int32_t)(micros() - next) &lt; 0) {}
+    next += PERIOD_US;
+    int16_t v = analogRead(PIN_MIC);
+    block[i] = v;
+    sum += v;
+  }
+  int16_t mean = sum / VIS_N;
+  for (uint8_t i = 0; i &lt; VIS_N; i++) {
+    int16_t x = block[i] - mean;
+    block[i] = constrain(x, -500, 500);  <span style="color:#8fb1ff">// the clamp keeps the fixed-point filter below inside 32 bits</span>
+  }
+}
+
+<span style="color:#8fb1ff">// One Goertzel filter per band, then map the amplitudes to bar heights.</span>
+void analyze() {
+  float top = 0;
+  for (uint8_t b = 0; b &lt; BANDS; b++) {
+    const int32_t c = coeff[b];
+    int32_t s1 = 0, s2 = 0;
+    for (uint8_t i = 0; i &lt; VIS_N; i++) {
+      int32_t s = block[i] + ((c * s1) &gt;&gt; 10) - s2;
+      s2 = s1;
+      s1 = s;
+    }
+    float p = (float)s1 * s1 + (float)s2 * s2 - (c / 1024.0f) * (float)s1 * s2;
+    amp[b] = sqrtf(p &gt; 0 ? p : 0) * (2.0f / VIS_N);
+    if (amp[b] &gt; top) top = amp[b];
+  }
+  ref = max(top, ref * REF_DECAY);
+  if (ref &lt; MIN_REF) ref = MIN_REF;
+  for (uint8_t b = 0; b &lt; BANDS; b++) {
+    uint8_t lv = 0;
+    if (amp[b] &gt;= GATE_AMP) {
+      float v = amp[b] / ref;
+      lv = 1;
+      for (uint8_t k = 1; k &lt; 8; k++) {
+        if (v &gt;= thr[k]) lv = k + 1;
+      }
+    }
+    if (level[b] &gt; 0 &amp;&amp; lv + 1 &lt; level[b]) lv = level[b] - 1;  <span style="color:#8fb1ff">// bars fall one step per frame</span>
+    level[b] = lv;
+  }
+}
+
+void printDebug(uint32_t frameUs) {
+  Serial.print('V');
+  for (uint8_t b = 0; b &lt; BANDS; b++) {
+    Serial.print(' ');
+    Serial.print((int)amp[b]);
+  }
+  Serial.print(' ');
+  Serial.print((int)ref);
+  Serial.print(' ');
+  Serial.println(frameUs / 1000);
+}
+
+void handleLine() {
+  if (len &gt; 1 &amp;&amp; line[0] == 'L') {
+    setText(line + 1);
+  } else if (len &gt; 1 &amp;&amp; line[0] == 'B') {
+    analogWrite(PIN_BACKLIGHT, constrain(atoi(line + 1), 0, 255));
+  } else if (len &gt; 1 &amp;&amp; line[0] == 'S') {
+    setSensitivity(atoi(line + 1));
+  } else if (len &gt; 1 &amp;&amp; line[0] == 'D') {
+    debug = line[1] == '1';
+  }
+}
+
+void capture() {
+  Serial.print(F("AUDIO "));
+  Serial.println(TOTAL);
+  uint32_t next = micros();
+  for (uint32_t i = 0; i &lt; TOTAL; i++) {
+    while ((int32_t)(micros() - next) &lt; 0) {}
+    next += PERIOD_US;
+    Serial.write((uint8_t)(analogRead(PIN_MIC) &gt;&gt; 2));  <span style="color:#8fb1ff">// 10-bit -&gt; 8-bit</span>
+  }
+}
+
+<span style="color:#8fb1ff">// True once per press (debounced). Internal pull-up: the pin reads LOW while the button is down.</span>
+bool buttonPressed() {
+  bool down = digitalRead(PIN_BTN) == LOW;
+  if (down != btnDown &amp;&amp; millis() - btnChange &gt; 30) {
+    btnDown = down;
+    btnChange = millis();
+    return down;
+  }
+  return false;
+}
+
+<span style="color:#8fb1ff">// Show feedback on the LCD right away, then stream the audio. The PC script answers with the result.</span>
+void listen() {
+  memset(level, 0, sizeof(level));
+  ref = MIN_REF;
+  setText("Listening...");
+  capture();
+  btnDown = digitalRead(PIN_BTN) == LOW;  <span style="color:#8fb1ff">// a button still held after the capture must not retrigger</span>
+  btnChange = millis();
+}
+
+void setup() {
+  Serial.begin(BAUD);
+  pinMode(PIN_BTN, INPUT_PULLUP);
+  pinMode(PIN_BACKLIGHT, OUTPUT);
+  analogWrite(PIN_BACKLIGHT, BACKLIGHT_DEFAULT);
+  ADCSRA = (ADCSRA &amp; ~0x07) | 0x04;  <span style="color:#8fb1ff">// ADC clock /16: a read takes ~16 us instead of ~112 us</span>
+  setupBands();
+  setSensitivity(SENS_DEFAULT);
+  delay(1000);  <span style="color:#8fb1ff">// let the LCD settle after power-up/reset before the init sequence</span>
+  draw();
+  Serial.println(F("BOOT"));
+}
+
+void loop() {
+  uint32_t frameStart = micros();
+  if (buttonPressed()) listen();
+  if (len &gt; 0 &amp;&amp; millis() - lastByte &gt; 500) len = 0;  <span style="color:#8fb1ff">// drop a half-received line so it can't swallow the next command</span>
+  while (Serial.available()) {
+    lastByte = millis();
+    char c = Serial.read();
+    if (len == 0 &amp;&amp; c == 'g') {
+      listen();
+    } else if (c == '\n') {
+      line[len] = 0;
+      handleLine();
+      len = 0;
+    } else if (c != '\r' &amp;&amp; len &lt; sizeof(line) - 1) {
+      line[len++] = c;
+    }
+  }
+  uint32_t now = millis();
+  if (now - lastDraw &gt;= REDRAW_MS) {
+    draw();
+  } else if (now - lastScroll &gt;= SCROLL_MS) {
+    scrollStep();
+    lastScroll = now;
+  }
+  sampleBlock();
+  analyze();
+  drawBars();
+  if (debug) printDebug(micros() - frameStart);
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">🐍 Kód Python</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Beží na počítači. Inštalácia balíkov: <code>pip install pyserial numpy requests</code>. API kľúč sa vkladá do súboru <code>host/audd_token.txt</code>. Spustenie: <code>python host/recognize.py COM9</code> (číslo portu sa zisťuje v Správcovi zariadení).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#172070;color:#ffffff;padding:18px 20px;margin:20px 0;overflow-x:auto;font-family:Consolas,'Courier New',monospace;font-size:13px;line-height:1.55;white-space:pre;border-radius:0"><code style="background:none;color:inherit;font-family:inherit;font-size:inherit;padding:0">"""Hľadač piesní (PC strana): čaká na stlačenie tlačidla na Arduine Mega, rozpozná nahrávku cez AudD a ukáže ju na LCD.
+
+Použitie: python recognize.py COM9 [jas%]   (stlač tlačidlo na Arduine; Ctrl+C ukončí program)
+
+API kľúč sa hľadá v tomto poradí:
+  1. súbor host/audd_token.txt (jeden riadok, súbor je v .gitignore, nikdy sa nenahrá na GitHub)
+  2. premenná prostredia AUDD_API_TOKEN
+"""
+import io
+import msvcrt  <span style="color:#8fb1ff"># len Windows: číta klávesy + a -</span>
+import os
+import pathlib
+import sys
+import time
+import unicodedata
+import wave
+
+import numpy as np
+import requests
+import serial
+
+BAUD = 250000
+SAMPLE_RATE = 8000
+LCD_MAX = 120  <span style="color:#8fb1ff"># longest text the Mega accepts (TEXT_MAX in the sketch)</span>
+SENS_DEFAULT = 6  <span style="color:#8fb1ff"># bar sensitivity at startup, same scale as SENS_DEFAULT in the sketch</span>
+
+
+def load_token() -&gt; str:
+    path = pathlib.Path(__file__).with_name("audd_token.txt")
+    token = path.read_text(encoding="utf8").strip() if path.exists() else os.environ.get("AUDD_API_TOKEN", "").strip()
+    if not token or token == "SEM_VLOZ_SVOJ_TOKEN":
+        sys.exit("Chýba AudD kľúč. Vlož ho do súboru host/audd_token.txt (pozri audd_token.example.txt).")
+    return token
+
+
+AUDD_TOKEN = load_token()
+
+PUNCTUATION = {"–": "-", "—": "-", "‘": "'", "’": "'", "“": '"', "”": '"', "…": "..."}
+EXTRA_LETTERS = {"ł": "l", "Ł": "L", "đ": "d", "Đ": "D", "ø": "o", "Ø": "O", "ß": "ss", "æ": "ae", "Æ": "AE", "œ": "oe", "Œ": "OE", "ı": "i"}
+
+
+def lcd_safe(text: str) -&gt; str:
+    """Plain ASCII for the LCD, whose font has no accented letters: é -&gt; e, š -&gt; s, ť -&gt; t, ď -&gt; d, and so on."""
+    text = unicodedata.normalize("NFKD", text)  <span style="color:#8fb1ff"># splits "š" into "s" + a combining caron</span>
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return text.translate(str.maketrans({**PUNCTUATION, **EXTRA_LETTERS}))
+
+
+def lcd(ser: serial.Serial, text: str) -&gt; None:
+    """Show text on the top LCD row (the bottom row is the Mega's live spectrum analyzer).
+
+    The Mega scrolls text longer than 16 characters. Non-ASCII becomes '?'. The Mega's serial buffer is
+    64 bytes and it is busy while it redraws the LCD, so the message goes out in small chunks with a
+    short pause between them.
+    """
+    <span style="color:#8fb1ff"># The leading newline ends any half-received line the Mega might still be holding, so it can't swallow ours.</span>
+    data = f"\nL{lcd_safe(text).replace(chr(10), ' ')[:LCD_MAX]}\n".encode("ascii", errors="replace")
+    for i in range(0, len(data), 24):
+        ser.write(data[i:i + 24])
+        ser.flush()
+        time.sleep(0.05)
+
+
+def to_wav(u8: np.ndarray) -&gt; bytes:
+    s = u8.astype(np.float32)
+    print(f"min {u8.min()}  max {u8.max()}  mean {s.mean():.0f}  clipped {np.mean((u8 &gt;= 250) | (u8 &lt;= 5)):.0%}")
+    s -= s.mean()
+    peak = np.abs(s).max()
+    if peak &lt; 2:
+        raise RuntimeError("audio is silent: check the sensor wiring (S to A4)")
+    pcm = (s / peak * 30000).astype(np.int16)
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SAMPLE_RATE)
+        w.writeframes(pcm.tobytes())
+    return buf.getvalue()
+
+
+def identify(ser: serial.Serial, n: int) -&gt; None:
+    """Read the n audio bytes that follow an AUDIO header, look the song up, and show it on the LCD."""
+    <span style="color:#8fb1ff"># Never change ser.timeout here: reconfiguring a Windows port while samples stream in can drop a byte.</span>
+    raw = bytearray()
+    deadline = time.time() + 15
+    while len(raw) &lt; n and time.time() &lt; deadline:
+        raw += ser.read(n - len(raw))
+    if len(raw) &lt; n * 0.98:
+        raise RuntimeError(f"got {len(raw)} of {n} bytes")
+    if len(raw) != n:
+        print(f"note: {n - len(raw)} sample(s) missing, carrying on")
+    wav = to_wav(np.frombuffer(bytes(raw), dtype=np.uint8))
+    with open("last_capture.wav", "wb") as f:
+        f.write(wav)
+    lcd(ser, "Searching...")
+    r = requests.post(
+        "https://api.audd.io/",
+        data={"api_token": AUDD_TOKEN},
+        files={"file": ("capture.wav", wav, "audio/wav")},
+        timeout=30,
+    )
+    result = r.json()
+    song = result.get("result")
+    if song:
+        print(f"=&gt; {song['artist']} - {song['title']}")
+        lcd(ser, f"{song['title']} - {song['artist']}")
+    else:
+        print(f"=&gt; no match ({result.get('error', {}).get('error_message', 'unknown song')})")
+        lcd(ser, "No match, try again")
+
+
+def main() -&gt; None:
+    if len(sys.argv) &lt; 2:
+        sys.exit("Použitie: python recognize.py COM9 [jas%]")
+    ser = serial.Serial()
+    ser.port = sys.argv[1]
+    ser.baudrate = BAUD
+    ser.timeout = 1
+    ser.dtr = False  <span style="color:#8fb1ff"># keep DTR low so opening/closing the port does not reset the Mega (and wipe the LCD)</span>
+    ser.rts = False
+    ser.open()
+    time.sleep(0.3)
+    ser.reset_input_buffer()
+    if len(sys.argv) &gt; 2:  <span style="color:#8fb1ff"># optional backlight brightness in percent, e.g. "python recognize.py COM9 40"</span>
+        ser.write(f"\nB{round(int(sys.argv[2]) * 255 / 100)}\n".encode("ascii"))
+    sens = SENS_DEFAULT
+    ser.write(f"\nS{sens}\n".encode("ascii"))
+    lcd(ser, "Press button to listen")
+    print("Ready. Press the button on the Mega, then play the song near the mic. Ctrl+C to quit.")
+    print("Click this window, then press + or - to change how sensitive the bars are (1-9).")
+    ser.timeout = 0.2  <span style="color:#8fb1ff"># short, so key presses are noticed quickly (never changed again while audio streams)</span>
+    try:
+        while True:
+            while msvcrt.kbhit():
+                key = msvcrt.getwch()
+                if key in "+=" and sens &lt; 9 or key in "-_" and sens &gt; 1:
+                    sens += 1 if key in "+=" else -1
+                    ser.write(f"\nS{sens}\n".encode("ascii"))
+                    print(f"bar sensitivity {sens}/9")
+            header = ser.readline().decode("ascii", errors="replace").strip()
+            if not header.startswith("AUDIO "):
+                continue
+            print("Listening...")
+            try:
+                identify(ser, int(header.split()[1]))
+            except Exception as e:
+                print(f"error: {e}")
+                lcd(ser, f"Error: {e}")
+            time.sleep(0.2)
+            ser.reset_input_buffer()  <span style="color:#8fb1ff"># drop anything sent while we were busy</span>
+            print("Ready for the next press.")
+    except KeyboardInterrupt:
+        pass
+    finally:
+        time.sleep(0.3)  <span style="color:#8fb1ff"># let the last LCD line reach the Mega before the port closes</span>
+        ser.close()
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">🖥️ Príklad výstupu v termináli</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Po stlačení tlačidla program vypíše úroveň zvuku a výsledok:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://arduino-rozpoznanie-pesniciek.vercel.app/assets/img/foto-3.jpg" alt="Výpis programu v termináli s rozpoznanou skladbou SuperStar"/><figcaption class="wp-element-caption">Výpis programu na počítači: úroveň zvuku a rozpoznaná skladba.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:html -->
+<pre style="background:#172070;color:#ffffff;padding:18px 20px;margin:20px 0;overflow-x:auto;font-family:Consolas,'Courier New',monospace;font-size:13px;line-height:1.55;white-space:pre;border-radius:0"><code style="background:none;color:inherit;font-family:inherit;font-size:inherit;padding:0">Listening...
+min 0  max 46  mean 4  clipped 69%
+=&gt; Calin - SuperStar (feat. Dollar Prync)
+Ready for the next press.</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Keď skladbu nepozná:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:#172070;color:#ffffff;padding:18px 20px;margin:20px 0;overflow-x:auto;font-family:Consolas,'Courier New',monospace;font-size:13px;line-height:1.55;white-space:pre;border-radius:0"><code style="background:none;color:inherit;font-family:inherit;font-size:inherit;padding:0">Listening...
+min 0  max 49  mean 2  clipped 86%
+=&gt; no match (unknown song)
+Ready for the next press.</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Čo ukazuje horný riadok displeja</h3>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<div style="overflow-x:auto;margin:20px 0"><table style="width:100%;border-collapse:collapse;border:1px solid #666666;font-size:15px"><thead><tr><th style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;background:#00a0e3;color:#ffffff;font-weight:700">Text</th><th style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;background:#00a0e3;color:#ffffff;font-weight:700">Význam</th></tr></thead><tbody><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Song finder</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">úvodný stav po štarte</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Press button to listen</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">program beží a čaká na tlačidlo</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Listening...</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Arduino práve nahráva</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">Searching...</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">čaká sa na odpoveď AudD</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">názov - interpret</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">výsledok (dlhý text sa posúva)</td></tr><tr><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">No match, try again</td><td style="padding:13px 14px;border:1px solid #666666;vertical-align:top;text-align:left;color:#555555;background:#ffffff">skladba sa nerozpoznala</td></tr></tbody></table></div>
+<!-- /wp:html -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">🎓 Prečo je to dobré pre výučbu</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Projekt učí:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>čítanie analógového vstupu (<code>analogRead</code>) a vzorkovanie zvuku</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>vzorkovaciu frekvenciu a prečo sa dá zachytiť len polovica z nej</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>spracovanie signálu (odpočítanie priemeru, Goertzelov filter, automatické zosilnenie)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>sériovú komunikáciu medzi Arduinom a počítačom a návrh vlastného protokolu</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>prácu s LCD displejom HD44780 a vlastnými znakmi</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>PWM (zmena jasu podsvietenia)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>ošetrenie tlačidla (debouncing, vnútorný pull-up)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>volanie internetového API (HTTP POST, JSON) z Pythonu</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>cykly, podmienky, polia, funkcie, premenné a časovanie</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>zverejnenie projektu (Git, GitHub, webstránka)</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>A hlavne: výsledok je vidieť a počuť, takže je to motivujúce.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">📝 Úlohy pre žiakov</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">1. Jednoduché</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>zmeniť jas podsvietenia (<code>BACKLIGHT_DEFAULT</code>)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>zmeniť rýchlosť posúvania textu (<code>SCROLL_MS</code>)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>zmeniť texty, ktoré displej zobrazuje</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>predĺžiť alebo skrátiť nahrávanie (<code>SECONDS</code>)</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">2. Stredné</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>zmeniť frekvenčné pásma analyzátora (<code>BAND_LOW_HZ</code>, <code>BAND_HIGH_HZ</code>)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>upraviť citlivosť a šumovú bránu (<code>GATE_AMP</code>, <code>SENS_DEFAULT</code>)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>ukladať rozpoznané skladby do súboru a vytvoriť z nich playlist</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>pridať druhé tlačidlo (napr. na zmenu jasu)</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">🧠 Dôležitá myšlienka</h2>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<div style="background:#f0f0f0;padding:34px 28px;margin:28px 0;text-align:center;color:#172070;font-weight:700;font-size:1.3em;line-height:1.5">Mikrofón nepočuje hudbu, len meria napätie. Až spracovaním signálu z neho vznikne spektrum a rozpoznanie skladby.</div>
+<!-- /wp:html -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">⭐ Rozšírenie (pre rýchlejších žiakov)</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>pridať LED pásik alebo maticu, ktoré reagujú na 16 pásiem spektra</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>zobraziť na displeji aj diakritiku pomocou vlastných znakov</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>nahradiť počítač doskou s Wi-Fi (napr. ESP32), ktorá pošle nahrávku službe sama</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>vyskúšať lepší mikrofón (MAX4466 alebo MAX9814) a porovnať úspešnosť rozpoznávania</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">⚠️ Obmedzenia</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Treba zapnutý počítač s internetom, Arduino skladby samo nerozpoznáva.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Senzor KS0035 je jednoduchý: v pokoji je na nule a kmitá len jedným smerom, takže zvuk je skreslený a rozpoznávanie nevyjde vždy. Pomáha hlasná skladba tesne pri senzore.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Zvuk má 8 kHz a 8 bitov, teda kvalitu telefónu.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Displej zobrazuje len základné znaky, preto sa diakritika nahrádza obyčajnými písmenami.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">🎯 Kompetencie + dôvod pre školu</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Tento projekt rozvíja:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>prácu s elektronikou a zapojenie podľa schémy</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>programovanie v C++ (Arduino) aj v Pythone</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>spracovanie signálu a základy digitálneho zvuku</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>prácu s internetovým API</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>ladenie chýb: hľadali sme, prečo displej nereaguje, prečo sa stráca bajt pri prenose alebo prečo sa rozpoznávanie nedarí</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>prezentáciu a dokumentáciu projektu</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Pre informatiku navyše učí: <code>analogRead()</code>, PWM, polia, funkcie, sériový protokol, HTTP a JSON.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">👥 Autori a ako projekt vznikol</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Autori:</strong> Tomáš Dobos a Boris Kalmár, študenti CSOŠE Frasattiho III. GDMPS.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Nápad prišiel z našej hlavy a všetko ostatné sme vymysleli my: čo má zariadenie robiť, ako bude vyzerať displej, ktoré súčiastky použijeme a ako to celé zapojíme. Zapojenie, skúšanie a ladenie sme robili sami na reálnom Arduine.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Na písanie kódu a ako pomoc pri projekte sme využili <strong>Claude Code</strong> (AI asistent od firmy Anthropic). Pomáhal nám s programom pre Arduino a Python, s hľadaním chýb a s webstránkou. Rozhodnutia o tom, čo sa bude robiť, a testovanie na hardvéri boli naše.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Naše vlastné doplnky k základnej myšlienke:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>živé spektrum v dolnom riadku displeja</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>posúvanie dlhého textu</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>tlačidlo na spustenie počúvania</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>nastaviteľný jas podsvietenia a citlivosť spektra</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>nahradenie diakritiky, aby sa text zobrazil čitateľne</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>webstránka a zverejnenie kódu na GitHube</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Zdrojový kód: https://github.com/tomaskooooo/arduino-rozpoznanie-pesniciek</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Webstránka projektu: https://arduino-rozpoznanie-pesniciek.vercel.app/</p>
+<!-- /wp:paragraph -->
